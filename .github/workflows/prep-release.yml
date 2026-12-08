@@ -34,6 +34,21 @@ jobs:
         with:
           line-prefix: "* "
           include-hashes: false
+      # The action encodes line breaks as %0A, decode them for the PR body.
+      - name: Decode the commit list
+        id: log
+        env:
+          LOG: ${{ steps.changes.outputs.log }}
+        run: |
+          delim="EOF_$(openssl rand -hex 8)"
+          log="${LOG//%0A/$'\n'}"
+          log="${log//%0D/}"
+          log="${log//%25/%}"
+          {
+            echo "log<<$delim"
+            printf '%s\n' "$log"
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
       - name: Generate new release version
         id: newversion
         run: python tools/release.py -u "${{ steps.changes.outputs.last-tag }}"
@@ -47,7 +62,7 @@ jobs:
             Approving this PR triggers creation of a new release.
 
             Changes since ${{ steps.changes.outputs.last-tag }}:
-            ${{ steps.changes.outputs.log }}
+            ${{ steps.log.outputs.log }}
           assignees: 7h3Rabbit
           add-paths: |
             package.json
