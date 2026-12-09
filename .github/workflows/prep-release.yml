@@ -63,6 +63,6 @@ jobs:
 
             Changes since ${{ steps.changes.outputs.last-tag }}:
             ${{ steps.log.outputs.log }}
-          assignees: 7h3Rabbit
+          assignees: marcusosterberg
           add-paths: |
             package.json
